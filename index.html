@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AkfaRomchi | Alumin eshik va rom dizayni</title>
+<link rel="stylesheet" href="modal.css">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #eef2f5;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #cfdee9;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+}
+
+.logo {
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #1f6392, #3a8bbb);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.3px;
+}
+
+.menu {
+    display: flex;
+    gap: 12px;
+}
+
+.menu button {
+    padding: 6px 16px;
+    border: 1px solid #cbdbe2;
+    background: #f8fafc;
+    cursor: pointer;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    color: #1f4662;
+}
+
+.menu button:hover {
+    background: #e6f0f9;
+    border-color: #8bb3cc;
+    transform: translateY(-1px);
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 260px;
+    border-right: 1px solid #d4e0e8;
+    padding: 16px 14px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.sidebar h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e4a6e;
+    margin-bottom: 14px;
+    letter-spacing: 0.3px;
+    border-left: 3px solid #3a8bbb;
+    padding-left: 10px;
+}
+
+#shapeList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex: 1;
+    max-height: 65vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.shape-item {
+    background: #fefefe;
+    border: 1px solid #e2edf2;
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+
+.shape-item:hover {
+    border-color: #90c0da;
+    background: #f9fdff;
+    transform: translateX(3px);
+}
+
+.shape-item.active {
+    background: #e3f0fa;
+    border-left: 4px solid #2d8ecf;
+    border-color: #b8d6ed;
+    box-shadow: 0 2px 6px rgba(45,142,207,0.1);
+}
+
+.shape-preview {
+    width: 64px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shape-preview svg {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));
+}
+
+.delete-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.delete-btn:hover {
+    background: #c0392b;
+    transform: scale(1.02);
+}
+
+.add-shape {
+    margin-top: 8px;
+    width: 100%;
+    padding: 10px;
+    background: #2c7da0;
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.add-shape:hover {
+    background: #1f5e7e;
+}
+
+.canvas {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef2f5;
+    padding: 20px;
+    position: relative;
+}
+
+.window-preview {
+    width: 420px;
+    height: 520px;
+    background: #cfe6ef;
+    border-radius: 28px;
+    box-shadow: 0 20px 30px -12px rgba(0,0,0,0.2), inset 0 1px 2px rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    border: 1px solid rgba(255,255,240,0.6);
+    position: relative;
+}
+
+.window-preview svg {
+    width: 90%;
+    height: 90%;
+    border-radius: 16px;
+}
+
+.plus-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    background: #2c7da0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    transition: all 0.2s ease;
+    z-index: 15;
+    border: 2px solid white;
+}
+
+.plus-overlay:hover {
+    background: #1f5e7e;
+    transform: translate(-50%, -50%) scale(1.05);
+}
+
+.plus-overlay svg {
+    width: 28px;
+    height: 28px;
+    stroke: white;
+    stroke-width: 2;
+    fill: none;
+}
+
+.right-panel {
+    width: 300px;
+    padding: 20px 18px;
+    background: #ffffff;
+    border-left: 1px solid #d4e0e8;
+    overflow-y: auto;
+}
+
+.right-panel h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 16px 0 10px 0;
+    color: #1f5e7e;
+    letter-spacing: 0.3px;
+}
+
+.right-panel h4:first-of-type {
+    margin-top: 0;
+}
+
+.form-group {
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: #2c3e4e;
+}
+
+.form-group input, .form-group select {
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 1px solid #cbdbe6;
+    border-radius: 14px;
+    background: #fefefe;
+    transition: 0.15s;
+}
+
+.form-group input:focus, .form-group select:focus {
+    border-color: #2d8ecf;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(45,142,207,0.2);
+}
+
+footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    background: #ffffff;
+    border-top: 1px solid #cfdee9;
+    height: 46px;
+}
+
+.footerText {
+    font-size: 12px;
+    color: #6a7f8f;
+    font-weight: 400;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <div class="logo">✨ akfaRomchi | ALU DESIGN</div>
+    <div class="menu">
+        <button id="btnHisobot">📐 Hisoblash</button>
+        <button id="btnPdf">📄 PDF yuklab olish</button>
+    </div>
+</header>
+
+<div class="main">
+    <div class="sidebar">
+        <h4>📁 Shakllar</h4>
+        <div id="shapeList"></div>
+        <button class="add-shape" id="addShapeBtn">+ Yangi shakl qo'shish</button>
+    </div>
+    <div class="canvas">
+        <div class="window-preview" id="canvasPreviewContainer">
+            <!-- SVG va plus tugmasi shu yerga joylashtiriladi -->
+        </div>
+    </div>
+    <div class="right-panel">
+        <h4>📏 O'lchamlar (mm)</h4>
+        <div class="form-group">
+            <label>Kengligi</label>
+            <input type="number" id="kenglik" value="1300">
+        </div>
+        <div class="form-group">
+            <label>Balandligi</label>
+            <input type="number" id="balandlik" value="1700">
+        </div>
+        <div class="form-group">
+            <label>Framuga balandligi</label>
+            <input type="number" id="framuga" value="450">
+        </div>
+        <div class="form-group">
+            <label>Doska balandligi</label>
+            <input type="number" id="doska" value="700">
+        </div>
+        <div class="form-group">
+            <label>Soni (dona)</label>
+            <input type="number" id="soni" value="1">
+        </div>
+        <h4>🎨 Umumiy parametrlar</h4>
+        <div class="form-group">
+            <label>Profil turi</label>
+            <select id="profilTuri">
+                <option value="- Tanlanmagan -">- Tanlanmagan -</option>
+                <option>Akfa Aldoks</option>
+                <option>Alutex</option>
+                <option>Lega</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Profil rangi</label>
+            <select id="profilRangi">
+                <option value="- Tanlanmagan -">- Tanlanmagan -</option>
+                <option>Oq</option>
+                <option>Kulrang G306</option>
+                <option>Zalotoy Dup</option>
+                <option>Dup Mokko</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Padagonnik</label>
+            <select id="padagonnik">
+                <option value="- Tanlanmagan -">- Tanlanmagan -</option>
+                <option>Oq</option>
+                <option>Kulrang G306</option>
+                <option>Zalotoy Dup</option>
+                <option>Dup Mokko</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Oyna</label>
+            <select id="oyna">
+                <option value="- Tanlanmagan -">- Tanlanmagan -</option>
+                <option>Oq</option>
+                <option>Oqgul</option>
+                <option>Yodavoy</option>
+                <option>Gulli Yodavoy</option>
+                <option>Oq + oq</option>
+                <option>Yodavoy + oq</option>
+                <option>Oq gulli + oq</option>
+                <option>Gulli Yodavoy + oq</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Alkafon</label>
+            <select id="alkafon">
+                <option value="- Tanlanmagan -">- Tanlanmagan -</option>
+                <option>Oq</option>
+                <option>Kulrang G306</option>
+                <option>Zalotoy Dup</option>
+                <option>Dup Mokko</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p class="footerText">🏗 Alumin eshik va rom loyihasi — 2026 | + tugma bilan shaklni almashtirish</p>
+</footer>
+
+<!-- Modal oyna (shakllar tanlash) -->
+<div id="shapeModal" class="shape-modal">
+    <div class="modal-content">
+        <h3>✨ Shaklni tanlang</h3>
+        <div class="shape-options" id="modalShapeList">
+            <!-- Dinamik to'ldiriladi -->
+        </div>
+        <button class="close-modal-btn" id="closeModalBtn">Yopish</button>
+    </div>
+</div>
+
+<script src="svgShapes.js"></script>
+<script src="calculate.js"></script>
+<script>
+    // ------------------------- GLOBAL MA'LUMOTLAR (var ishlatiladi, window ga qo'shiladi) -------------------------
+    var shapes = [];            // har bir shakl { id, type, params }
+    var nextId = 1;
+    var selectedShapeId = null;
+
+    // Default parametrlar (yangi shakl uchun)
+    const defaultParams = {
+        kenglik: 1300,
+        balandlik: 1700,
+        framuga: 450,
+        doska: 700,
+        soni: 1,
+        profilTuri: "- Tanlanmagan -",
+        profilRangi: "- Tanlanmagan -",
+        padagonnik: "- Tanlanmagan -",
+        oyna: "- Tanlanmagan -",
+        alkafon: "- Tanlanmagan -"
+    };
+
+    // ------------------------- YORDAMCHI FUNKSIYALAR -------------------------
+    function getShapeById(id) {
+        return shapes.find(s => s.id === id);
+    }
+
+    function fillRightPanel(shape) {
+        if (!shape) return;
+        document.getElementById("kenglik").value = shape.params.kenglik;
+        document.getElementById("balandlik").value = shape.params.balandlik;
+        document.getElementById("framuga").value = shape.params.framuga;
+        document.getElementById("doska").value = shape.params.doska;
+        document.getElementById("soni").value = shape.params.soni;
+        document.getElementById("profilTuri").value = shape.params.profilTuri;
+        document.getElementById("profilRangi").value = shape.params.profilRangi;
+        document.getElementById("padagonnik").value = shape.params.padagonnik;
+        document.getElementById("oyna").value = shape.params.oyna;
+        document.getElementById("alkafon").value = shape.params.alkafon;
+    }
+
+    function updateCurrentShapeParams() {
+        if (selectedShapeId === null) return;
+        const shape = getShapeById(selectedShapeId);
+        if (!shape) return;
+
+        shape.params.kenglik = parseInt(document.getElementById("kenglik").value) || 0;
+        shape.params.balandlik = parseInt(document.getElementById("balandlik").value) || 0;
+        shape.params.framuga = parseInt(document.getElementById("framuga").value) || 0;
+        shape.params.doska = parseInt(document.getElementById("doska").value) || 0;
+        shape.params.soni = parseInt(document.getElementById("soni").value) || 1;
+        shape.params.profilTuri = document.getElementById("profilTuri").value;
+        shape.params.profilRangi = document.getElementById("profilRangi").value;
+        shape.params.padagonnik = document.getElementById("padagonnik").value;
+        shape.params.oyna = document.getElementById("oyna").value;
+        shape.params.alkafon = document.getElementById("alkafon").value;
+    }
+
+    function updateCanvasPreview() {
+        const container = document.getElementById("canvasPreviewContainer");
+        if (!container) return;
+        if (selectedShapeId !== null) {
+            const shape = getShapeById(selectedShapeId);
+            if (shape) {
+                const svgHtml = window.createSVG(shape.type);
+                container.innerHTML = svgHtml;
+                addPlusButtonToPreview();
+                return;
+            }
+        }
+        container.innerHTML = `<div style="text-align:center;color:#5885a2;font-weight:500;">📐 Shaklni tanlang</div>`;
+        addPlusButtonToPreview();
+    }
+
+    function addPlusButtonToPreview() {
+        const container = document.getElementById("canvasPreviewContainer");
+        if (!container) return;
+        if (container.querySelector(".plus-overlay")) return;
+        const plusBtn = document.createElement("div");
+        plusBtn.className = "plus-overlay";
+        plusBtn.innerHTML = `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                             </svg>`;
+        plusBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openShapeModal();
+        });
+        container.appendChild(plusBtn);
+    }
+
+    function renderShapeList() {
+        const listContainer = document.getElementById("shapeList");
+        if (!listContainer) return;
+        listContainer.innerHTML = "";
+        shapes.forEach((shape, idx) => {
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "shape-item";
+            if (selectedShapeId === shape.id) itemDiv.classList.add("active");
+            itemDiv.dataset.id = shape.id;
+            const displayId = idx + 1;
+            itemDiv.innerHTML = `
+                <div style="display:flex; align-items:center; gap:6px; min-width:55px;">
+                    <span style="font-weight:600; background:#eef2fa; padding:2px 6px; border-radius:20px; font-size:11px;">ID:</span>
+                    <span class="shape-id" style="font-family:monospace; font-weight:600;">${String(displayId).padStart(3,'0')}</span>
+                </div>
+                <div class="shape-preview">${window.createSVG(shape.type)}</div>
+                <button class="delete-btn" title="Shaklni o'chirish">✕</button>
+            `;
+            const delBtn = itemDiv.querySelector(".delete-btn");
+            delBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                deleteShapeById(shape.id);
+            });
+            itemDiv.addEventListener("click", () => {
+                selectShape(shape.id);
+            });
+            listContainer.appendChild(itemDiv);
+        });
+    }
+
+    function selectShape(id) {
+        selectedShapeId = id;
+        const shape = getShapeById(id);
+        if (shape) {
+            fillRightPanel(shape);
+            updateCanvasPreview();
+        }
+        renderShapeList();
+    }
+
+    function deleteShapeById(id) {
+        const index = shapes.findIndex(s => s.id === id);
+        if (index === -1) return;
+        shapes.splice(index, 1);
+        if (shapes.length === 0) {
+            selectedShapeId = null;
+            fillRightPanel({ params: defaultParams });
+            document.getElementById("canvasPreviewContainer").innerHTML = "";
+            addPlusButtonToPreview();
+        } else {
+            if (selectedShapeId === id) {
+                selectedShapeId = shapes[0].id;
+                fillRightPanel(shapes[0]);
+                updateCanvasPreview();
+            } else {
+                const stillSelected = getShapeById(selectedShapeId);
+                if (stillSelected) fillRightPanel(stillSelected);
+                else if (shapes.length) selectShape(shapes[0].id);
+            }
+        }
+        renderShapeList();
+    }
+
+    function addNewShape(optionalType) {
+        let newType = optionalType && window.shapeTypes.includes(optionalType) ? optionalType : "grid1";
+        const newShape = {
+            id: nextId++,
+            type: newType,
+            params: { ...defaultParams }
+        };
+        shapes.push(newShape);
+        renderShapeList();
+        selectShape(newShape.id);
+    }
+
+    function changeActiveShapeType(newType) {
+        if (selectedShapeId === null) return;
+        const shape = getShapeById(selectedShapeId);
+        if (shape && window.shapeTypes.includes(newType)) {
+            shape.type = newType;
+            renderShapeList();
+            updateCanvasPreview();
+        }
+    }
+
+    // ------------------------- MODAL OYNA -------------------------
+    function openShapeModal() {
+        const modal = document.getElementById("shapeModal");
+        const container = document.getElementById("modalShapeList");
+        if (!modal || !container) return;
+        container.innerHTML = "";
+        window.shapeTypes.forEach(type => {
+            const card = document.createElement("div");
+            card.className = "shape-card";
+            card.setAttribute("data-shape-type", type);
+            card.innerHTML = `
+                ${window.createSVG(type)}
+                <span>${window.shapeNames[type] || type}</span>
+            `;
+            card.addEventListener("click", () => {
+                changeActiveShapeType(type);
+                closeModal();
+            });
+            container.appendChild(card);
+        });
+        modal.style.display = "flex";
+    }
+
+    function closeModal() {
+        const modal = document.getElementById("shapeModal");
+        if (modal) modal.style.display = "none";
+    }
+
+    // ------------------------- INPUT O'ZGARISHLARNI KUZATISH -------------------------
+    function bindInputEvents() {
+        const inputs = ["kenglik", "balandlik", "framuga", "doska", "soni", "profilTuri", "profilRangi", "padagonnik", "oyna", "alkafon"];
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener("change", () => {
+                    if (selectedShapeId !== null) updateCurrentShapeParams();
+                });
+                el.addEventListener("input", () => {
+                    if (selectedShapeId !== null) updateCurrentShapeParams();
+                });
+            }
+        });
+    }
+
+    // PDF placeholder (keyinchalik qo'shiladi)
+    function pdfDownloadPlaceholder() {
+        alert("PDF yuklab olish funksiyasi hali tayyorlanmoqda.");
+    }
+
+    // ------------------------- BOSHLANG'ICH HOLAT -------------------------
+    function init() {
+        addNewShape("grid1");
+        document.getElementById("addShapeBtn").addEventListener("click", () => {
+            addNewShape();
+        });
+        // 🔥 TUGMA UCHUN FAQAT generateFullReport chaqiriladi (showReport olib tashlandi)
+        document.getElementById("btnHisobot").addEventListener("click", () => {
+            if (typeof generateFullReport === "function") {
+                generateFullReport();
+            } else {
+                console.error("generateFullReport funksiyasi topilmadi. calculate.js yuklanganligini tekshiring.");
+                alert("Hisobot funksiyasi yuklanmadi. Iltimos, sahifani yangilang.");
+            }
+        });
+        document.getElementById("btnPdf").addEventListener("click", pdfDownloadPlaceholder);
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        if (closeModalBtn) closeModalBtn.addEventListener("click", closeModal);
+        window.addEventListener("click", (e) => {
+            const modal = document.getElementById("shapeModal");
+            if (e.target === modal) closeModal();
+        });
+        bindInputEvents();
+        addPlusButtonToPreview();
+    }
+
+    init();
+</script>
+</body>
+</html>
